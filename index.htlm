@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hiro's English (Green)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Kiwi Maru & Kosugi Maru for cute Japanese/English friendly layout) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500;700&family=Kosugi+Maru&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Kosugi Maru', 'Kiwi Maru', sans-serif;
+    }
+    .text-shadow-sm {
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-emerald-50 to-green-100 min-h-screen text-slate-800 pb-12">
+
+  <!-- ヘッダー -->
+  <header class="bg-emerald-600 text-white shadow-md rounded-b-3xl py-6 px-4 mb-6 text-center relative overflow-hidden">
+    <div class="absolute -top-10 -left-10 w-24 h-24 bg-emerald-500 rounded-full opacity-30"></div>
+    <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-green-400 rounded-full opacity-20"></div>
+    
+    <h1 class="text-3xl md:text-4xl font-extrabold tracking-wider text-shadow-sm flex items-center justify-center gap-2">
+      <span>🍀</span> Hiro's English (Green) <span>🍀</span>
+    </h1>
+    <p class="text-emerald-100 text-sm md:text-base mt-2 font-medium tracking-wide">
+      🌟 中学生の翻訳おたすけアプリ 🌟
+    </p>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="max-w-4xl mx-auto px-4 space-y-6">
+
+    <!-- 入力・コントロールカード -->
+    <section class="bg-white rounded-3xl shadow-lg border-4 border-emerald-200 p-5 md:p-6 transition-all">
+      
+      <!-- 入力モード選択タブ -->
+      <div class="flex justify-center gap-3 mb-4">
+        <button id="tab-keyboard" onclick="switchInputMode('keyboard')" class="flex-1 max-w-[200px] py-3 px-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all duration-300 border-2 border-emerald-300 bg-emerald-500 text-white shadow-md">
+          <span class="text-xl">⌨️</span> キーボード入力
+        </button>
+        <button id="tab-voice" onclick="switchInputMode('voice')" class="flex-1 max-w-[200px] py-3 px-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all duration-300 border-2 border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <span class="text-xl">🎤</span> 音声入力
+        </button>
+      </div>
+
+      <!-- 日本語入力エリア -->
+      <div class="relative">
+        <textarea id="japanese-input" rows="4" class="w-full rounded-2xl border-4 border-emerald-100 p-4 text-lg md:text-xl font-bold focus:border-emerald-400 focus:outline-none placeholder-slate-400 transition-all resize-none shadow-inner" placeholder="ここに英語にしたい日本語を入力してね！"></textarea>
+        
+        <!-- 音声入力録音インジケータ -->
+        <div id="voice-indicator" class="absolute bottom-3 right-4 flex items-center gap-2 bg-red-50 text-red-600 px-3 py-1 rounded-full text-xs font-bold shadow-sm hidden border border-red-200">
+          <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+          🔴 音声認識中...
+        </div>
+      </div>
+
+      <!-- 音声入力用コンパクトマイクボタンエリア（音声入力タブ選択時のみ表示） -->
+      <div id="voice-mic-container" class="flex flex-col items-center justify-center py-4 hidden">
+        <button id="mic-toggle-btn" onclick="toggleSpeechRecognition()" class="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center shadow-lg transition-all duration-300 relative group">
+          <!-- マイクSVGアイコン (デフォルト) -->
+          <svg id="icon-mic" class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+          </svg>
+          <!-- 停止（■）SVGアイコン (録音中) -->
+          <svg id="icon-stop" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <rect x="4" y="4" width="16" height="16" rx="3" />
+          </svg>
+        </button>
+        <span id="mic-status-text" class="text-xs font-bold text-slate-500 mt-2">👆 ボタンを押しておはなししてね！</span>
+      </div>
+
+      <!-- コントロールボタン群 (テキストエリアの外側) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-2 border-t border-slate-100">
+        <button onclick="clearAll()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold flex items-center gap-1.5 transition-all shadow-sm">
+          <span>🧹</span> 新規学習
+        </button>
+        
+        <button onclick="translateText()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 active:scale-95 text-white text-lg font-extrabold flex items-center gap-2 transition-all shadow-md">
+          <span>🚀</span> 英語にする！
+        </button>
+      </div>
+
+    </section>
+
+    <!-- 翻訳中ローディング表示 -->
+    <div id="loading-section" class="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border-4 border-emerald-100 shadow-md hidden">
+      <div class="animate-spin rounded-full h-12 w-12 border-4 border-emerald-500 border-t-transparent mb-3"></div>
+      <p class="text-emerald-700 font-bold text-lg">翻訳中</p>
+    </div>
+
+    <!-- 翻訳結果エリア -->
+    <section id="translation-result-section" class="space-y-6 hidden">
+      
+      <!-- 音声合成・再生設定コントロール -->
+      <div class="bg-emerald-50 rounded-2xl border-2 border-emerald-200 p-4 flex flex-wrap items-center justify-around gap-4 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-emerald-800 text-sm">🗣️ こえの種類:</span>
+          <select id="voice-gender" class="bg-white border-2 border-emerald-300 rounded-lg px-3 py-1.5 font-bold text-sm text-emerald-900 focus:outline-none focus:border-emerald-500">
+            <option value="Kore">👩 女の子（Kore）</option>
+            <option value="Puck">👦 男の子（Puck）</option>
+          </select>
+        </div>
+        
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-emerald-800 text-sm">⚡ スピード:</span>
+          <select id="voice-speed" class="bg-white border-2 border-emerald-300 rounded-lg px-3 py-1.5 font-bold text-sm text-emerald-900 focus:outline-none focus:border-emerald-500">
+            <option value="100">100% (ふつう)</option>
+            <option value="80">80% (ゆっくり)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 翻訳結果本体 -->
+      <div class="bg-white rounded-3xl shadow-xl border-4 border-emerald-300 overflow-hidden">
+        
+        <!-- ヘッダー -->
+        <div class="bg-emerald-600 text-white py-3 px-5 font-extrabold text-lg flex justify-between items-center">
+          <span>🍀 翻訳結果 🍀</span>
+          <button id="save-to-notebook-btn" onclick="saveCurrentToNotebook()" class="bg-yellow-400 hover:bg-yellow-500 text-slate-900 px-4 py-1.5 rounded-full text-sm font-bold shadow-md active:scale-95 transition-all flex items-center gap-1">
+            <span>⭐</span> 保存する
+          </button>
+        </div>
+
+        <div class="p-5 md:p-6 space-y-6">
+          
+          <!-- 中学校2年生レベル -->
+          <div class="bg-emerald-50/60 rounded-2xl border-2 border-emerald-200 p-4 md:p-5 relative transition-all">
+            <div class="flex justify-between items-start gap-3 mb-3">
+              <span class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                🏫 中学校 2年生 レベル
+              </span>
+              <!-- 読み上げ/一時停止 トグルボタン -->
+              <button id="play-btn-g2" onclick="togglePlayTranslation('grade2')" class="play-btn w-10 h-10 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-md active:scale-90 transition-all">
+                <!-- 通常再生 -->
+                <svg class="icon-play w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <!-- スピナー（トグロ） -->
+                <svg class="icon-spinner w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <!-- 一時停止 -->
+                <svg class="icon-pause w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+            </div>
+            
+            <!-- 英文 (大フォント) -->
+            <p id="english-g2" class="text-xl md:text-2xl font-extrabold text-emerald-950 mb-4 select-all leading-relaxed"></p>
+            
+            <!-- ポイント解説 -->
+            <div class="bg-white rounded-xl border border-emerald-100 p-4 shadow-sm">
+              <h4 class="text-base font-bold text-emerald-800 mb-2 border-b border-emerald-100 pb-1 flex items-center gap-1.5">
+                <span>💡</span> 大事なポイント
+              </h4>
+              <ul id="points-g2" class="space-y-2 text-base md:text-lg font-bold text-slate-700">
+                <!-- ポイントを動的に挿入 -->
+              </ul>
+            </div>
+          </div>
+
+          <!-- 中学校3年生レベル -->
+          <div class="bg-green-50/60 rounded-2xl border-2 border-green-200 p-4 md:p-5 relative transition-all">
+            <div class="flex justify-between items-start gap-3 mb-3">
+              <span class="bg-green-600 text-white text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                🏫 中学校 3年生 レベル
+              </span>
+              <!-- 読み上げ/一時停止 トグルボタン -->
+              <button id="play-btn-g3" onclick="togglePlayTranslation('grade3')" class="play-btn w-10 h-10 rounded-full bg-green-500 hover:bg-green-600 text-white flex items-center justify-center shadow-md active:scale-90 transition-all">
+                <!-- 通常再生 -->
+                <svg class="icon-play w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <!-- スピナー（トグロ） -->
+                <svg class="icon-spinner w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <!-- 一時停止 -->
+                <svg class="icon-pause w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+            </div>
+            
+            <!-- 英文 (大フォント) -->
+            <p id="english-g3" class="text-xl md:text-2xl font-extrabold text-green-950 mb-4 select-all leading-relaxed"></p>
+            
+            <!-- ポイント解説 -->
+            <div class="bg-white rounded-xl border border-green-100 p-4 shadow-sm">
+              <h4 class="text-base font-bold text-green-800 mb-2 border-b border-green-100 pb-1 flex items-center gap-1.5">
+                <span>💡</span> 大事なポイント
+              </h4>
+              <ul id="points-g3" class="space-y-2 text-base md:text-lg font-bold text-slate-700">
+                <!-- ポイントを動的に挿入 -->
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 学習ノート (履歴管理) -->
+    <section class="bg-white rounded-3xl shadow-lg border-4 border-emerald-400 overflow-hidden">
+      
+      <!-- ヘッダー -->
+      <div class="bg-emerald-700 text-white py-4 px-6 font-extrabold text-lg md:text-xl flex justify-between items-center">
+        <span class="flex items-center gap-2">📖 私の学習ノート</span>
+        <button id="play-all-btn" onclick="playAllNotebook()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 px-4 py-1.5 rounded-full text-sm font-bold shadow-md active:scale-95 transition-all flex items-center gap-1">
+          <!-- 再生マーク -->
+          <svg class="icon-play w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <!-- 一時停止マーク -->
+          <svg class="icon-pause w-3 h-3 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          <span>ぜんぶ読む</span>
+        </button>
+      </div>
+
+      <!-- 履歴リスト -->
+      <div id="notebook-list" class="divide-y divide-emerald-100 p-4 max-h-[500px] overflow-y-auto space-y-4">
+        <!-- 履歴が動的に挿入されます -->
+        <div class="text-center py-8 text-slate-400 font-bold">
+          <span class="text-4xl block mb-2">📓</span>
+          まだ保存された英文はありません。<br>勉強した英語をどんどん保存しよう！
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- トーストメッセージ -->
+  <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full text-sm font-bold shadow-2xl z-50 transition-all duration-300 opacity-0 pointer-events-none">
+    メッセージ
+  </div>
+
+  <!-- Firebase Setup & JS Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, addDoc, deleteDoc, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // API Key & ID Setup
+    const apiKey = ""; // Runtime provides the key automatically
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'hiros-english-green';
+
+    // Firebase Initialization
+    let app, auth, db;
+    let userId = crypto.randomUUID();
+    let isFirebaseReady = false;
+    let notebookData = []; // Local memory cache of notebook
+
+    // Fallback detection (if config is missing or invalid)
+    const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+
+    if (hasFirebaseConfig) {
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Rule 3: Auth first
+        const initAuth = async () => {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        };
+
+        initAuth().then(() => {
+          onAuthStateChanged(auth, (user) => {
+            if (user) {
+              userId = user.uid;
+              isFirebaseReady = true;
+              subscribeToHistory();
+            }
+          });
+        });
+      } catch (err) {
+        console.error("Firebase setup failed, falling back to LocalStorage:", err);
+        setupLocalStorageFallback();
+      }
+    } else {
+      setupLocalStorageFallback();
+    }
+
+    // Local Storage Fallback if Firebase is not active
+    function setupLocalStorageFallback() {
+      console.log("Using LocalStorage fallback.");
+      isFirebaseReady = false;
+      loadNotebookFromLocalStorage();
+    }
+
+    function loadNotebookFromLocalStorage() {
+      const stored = localStorage.getItem(`hiros_english_notebook_${appId}`);
+      if (stored) {
+        notebookData = JSON.parse(stored);
+      } else {
+        notebookData = [];
+      }
+      renderNotebook();
+    }
+
+    function saveNotebookToLocalStorage() {
+      localStorage.setItem(`hiros_english_notebook_${appId}`, JSON.stringify(notebookData));
+      renderNotebook();
+    }
+
+    // Subscribe to Firestore updates (Rule 1 & Rule 2 compliance)
+    function subscribeToHistory() {
+      if (!isFirebaseReady || !auth.currentUser) return;
+
+      const historyCollection = collection(db, 'artifacts', appId, 'users', userId, 'history');
+      
+      // Simple collection query (Rule 2)
+      onSnapshot(historyCollection, (snapshot) => {
+        const list = [];
+        snapshot.forEach((doc) => {
+          list.push({ id: doc.id, ...doc.data() });
+        });
+        // Sort in JS memory (Rule 2)
+        list.sort((a, b) => (a.number || 0) - (b.number || 0));
+        notebookData = list;
+        renderNotebook();
+      }, (error) => {
+        console.error("Firestore read error, falling back to LocalStorage:", error);
+        setupLocalStorageFallback();
+      });
+    }
+
+    // Add record to Notebook
+    window.saveCurrentToNotebook = async function() {
+      if (!currentTranslation) {
+        showToast("⚠️ 翻訳してから保存してね！");
+        return;
+      }
+
+      const nextNumber = notebookData.length > 0 
+        ? Math.max(...notebookData.map(item => item.number || 0)) + 1 
+        : 1;
+
+      const newRecord = {
+        number: nextNumber,
+        japanese: currentTranslation.japanese,
+        grade2English: currentTranslation.grade2.english,
+        grade2Points: currentTranslation.grade2.points,
+        grade3English: currentTranslation.grade3.english,
+        grade3Points: currentTranslation.grade3.points,
+        createdAt: new Date().toISOString()
+      };
+
+      if (isFirebaseReady) {
+        try {
+          const historyCollection = collection(db, 'artifacts', appId, 'users', userId, 'history');
+          await addDoc(historyCollection, newRecord);
+          showToast("⭐ ノートに保存しました！");
+        } catch (err) {
+          console.error("Firestore write failed:", err);
+          showToast("⚠️ オンライン保存に失敗しました。ローカルに保存します。");
+          fallbackSave(newRecord);
+        }
+      } else {
+        fallbackSave(newRecord);
+      }
+    };
+
+    function fallbackSave(record) {
+      notebookData.push({ id: `local_${Date.now()}`, ...record });
+      saveNotebookToLocalStorage();
+      showToast("⭐ ノートに保存しました！(ローカル)");
+    }
+
+    // Delete record from Notebook
+    window.deleteFromNotebook = async function(id) {
+      if (isFirebaseReady && !id.startsWith('local_')) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'users', userId, 'history', id);
+          await deleteDoc(docRef);
+          showToast("🗑️ 削除しました！");
+        } catch (err) {
+          console.error("Firestore delete failed:", err);
+          showToast("⚠️ 削除に失敗しました。");
+        }
+      } else {
+        notebookData = notebookData.filter(item => item.id !== id);
+        saveNotebookToLocalStorage();
+        showToast("🗑️ 削除しました！");
+      }
+    };
+
+    // Global variables for App State
+    let currentInputMode = 'keyboard';
+    let recognition = null;
+    let isRecognizing = false;
+    let currentTranslation = null;
+    const audioCache = {}; // Audio Speech Cache
+
+    // Audio Playback State
+    let currentAudio = null;
+    let currentPlayingId = null; // 'grade2', 'grade3', or `${itemId}_grade2`, `${itemId}_grade3`
+    let playQueue = [];
+    let currentQueueIndex = -1;
+    let isQueuePlaying = false;
+
+    // 音声リアルタイム認識のための状態変数
+    let baseText = '';
+    let accumulatedTranscript = '';
+
+    // Switch between Manual and Speech input tabs
+    window.switchInputMode = function(mode) {
+      currentInputMode = mode;
+      
+      const tabKey = document.getElementById('tab-keyboard');
+      const tabVoice = document.getElementById('tab-voice');
+      const voiceContainer = document.getElementById('voice-mic-container');
+      
+      if (mode === 'keyboard') {
+        tabKey.className = "flex-1 max-w-[200px] py-3 px-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all duration-300 border-2 border-emerald-300 bg-emerald-500 text-white shadow-md";
+        tabVoice.className = "flex-1 max-w-[200px] py-3 px-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all duration-300 border-2 border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200";
+        voiceContainer.classList.add('hidden');
+        
+        // Stop audio recording if switched to keyboard
+        if (isRecognizing) {
+          toggleSpeechRecognition();
+        }
+      } else {
+        tabKey.className = "flex-1 max-w-[200px] py-3 px-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all duration-300 border-2 border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200";
+        tabVoice.className = "flex-1 max-w-[200px] py-3 px-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all duration-300 border-2 border-emerald-300 bg-emerald-500 text-white shadow-md";
+        voiceContainer.classList.remove('hidden');
+      }
+    };
+
+    // Web Speech API Initialization
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true; // 喋っている途中の未確定の言葉も取得する
+      recognition.lang = 'ja-JP';
+
+      recognition.onstart = function() {
+        isRecognizing = true;
+        // 録音開始時のテキストエリアの内容を「ベース」として取得
+        baseText = document.getElementById('japanese-input').value;
+        accumulatedTranscript = '';
+        updateMicButtonUI(true);
+      };
+
+      recognition.onend = function() {
+        isRecognizing = false;
+        updateMicButtonUI(false);
+      };
+
+      recognition.onresult = function(event) {
+        let interimTranscript = '';
+        let localFinalTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            localFinalTranscript += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+
+        // 確定したテキスト部分を蓄積していく
+        if (localFinalTranscript) {
+          accumulatedTranscript += localFinalTranscript;
+        }
+
+        const inputArea = document.getElementById('japanese-input');
+        
+        // 【超高速リアルタイム反映】
+        // 手動入力されていたベーステキスト + 今回の音声認識で「確定したテキスト」 + いま「喋っている途中のテキスト」
+        let finalOutput = baseText;
+        
+        if (accumulatedTranscript || interimTranscript) {
+          // すでに文字が入っている場合は、単語の区切りとして適切なスペース（必要なら）や文字連結を行う
+          // 日本語なので基本的にはそのまま連結します
+          finalOutput += (baseText && !baseText.endsWith(' ') ? ' ' : '') + accumulatedTranscript + interimTranscript;
+        }
+        
+        inputArea.value = finalOutput;
+        
+        // 常に最新の文字が見えるように自動で下へスクロールする
+        inputArea.scrollTop = inputArea.scrollHeight;
+      };
+
+      recognition.onerror = function(event) {
+        console.error("Speech Recognition Error", event.error);
+        showToast("🎤 音声の聞き取りに失敗したよ。もう一度押してみてね。");
+        isRecognizing = false;
+        updateMicButtonUI(false);
+      };
+    } else {
+      console.warn("Speech Recognition not supported in this browser.");
+    }
+
+    // Speech Toggle Trigger
+    window.toggleSpeechRecognition = function() {
+      if (!recognition) {
+        showToast("⚠️ お使いのブラウザは音声入力に対応していません。");
+        return;
+      }
+
+      if (isRecognizing) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    };
+
+    // Update Mic design & layout based on state
+    function updateMicButtonUI(active) {
+      const btn = document.getElementById('mic-toggle-btn');
+      const iconMic = document.getElementById('icon-mic');
+      const iconStop = document.getElementById('icon-stop');
+      const indicator = document.getElementById('voice-indicator');
+      const statusText = document.getElementById('mic-status-text');
+
+      if (active) {
+        btn.className = "w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 active:scale-95 text-white flex items-center justify-center shadow-lg transition-all duration-300 relative group animate-pulse";
+        iconMic.classList.add('hidden');
+        iconStop.classList.remove('hidden');
+        indicator.classList.remove('hidden');
+        statusText.innerText = "🔴 おはなし中（ボタンを押してストップ）";
+      } else {
+        btn.className = "w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center shadow-lg transition-all duration-300 relative group";
+        iconMic.classList.remove('hidden');
+        iconStop.classList.add('hidden');
+        indicator.classList.add('hidden');
+        statusText.innerText = "👆 ボタンを押しておはなししてね！";
+      }
+    }
+
+    // Reset layout & clear all input values
+    window.clearAll = function() {
+      stopAllAudio();
+      document.getElementById('japanese-input').value = '';
+      document.getElementById('translation-result-section').classList.add('hidden');
+      currentTranslation = null;
+      baseText = '';
+      accumulatedTranscript = '';
+      showToast("🧹 リセットしたよ！新しい日本語を入力してね。");
+    };
+
+    // Translate Core Function with retry and structured output
+    window.translateText = async function() {
+      const text = document.getElementById('japanese-input').value.trim();
+      if (!text) {
+        showToast("⚠️ 英語にしたい日本語を入力してね！");
+        return;
+      }
+
+      // Stop voice input safely
+      if (isRecognizing) {
+        recognition.stop();
+      }
+
+      stopAllAudio();
+
+      // 【自動再生制限を突破するための「プリプライム」処理】
+      // ボタンがクリックされたユーザー操作の瞬間にオーディオインスタンスを生成し、再生可能にしておく
+      const prePrimedG2Audio = new Audio();
+      prePrimedG2Audio.src = "data:audio/wav;base64,UklGRigAAABXQVZFMmZtdCAAEgAAAAEAAQBAHwAAQB8AAAEACAAAZGF0YQQAAAAAAA=="; // 極小の無音データ
+      try {
+        await prePrimedG2Audio.play();
+      } catch (e) {
+        console.log("Audio activation bypass initial play completed", e);
+      }
+
+      const resultSection = document.getElementById('translation-result-section');
+      const loadingSection = document.getElementById('loading-section');
+      
+      resultSection.classList.add('hidden');
+      loadingSection.classList.remove('hidden');
+
+      const systemPrompt = `
+You are a highly qualified and friendly junior high school English teacher in Japan.
+Your task is to translate Japanese sentences into two levels of English:
+1. "Grade 2 Level" (Intermediate junior high school English, easy to understand grammar structure, relative pronouns might be avoided if unnecessary, clear usage of 2nd year English).
+2. "Grade 3 Level" (Slightly advanced junior high school English, utilizing structures like relative pronouns, present perfect, passive voice, or sophisticated infinitives).
+
+For each English sentence, you must provide exactly 3 teaching points (in clear, inspiring Japanese) explaining the core grammatical rules, structures, or interesting vocabulary choices. Keep explanations engaging and helpful for Japanese teenagers.
+
+You must reply strictly using JSON format with matching properties.`;
+
+      const userPrompt = `日本語: 「${text}」`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              grade2: {
+                type: "OBJECT",
+                properties: {
+                  english: { type: "STRING" },
+                  points: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                  }
+                },
+                required: ["english", "points"]
+              },
+              grade3: {
+                type: "OBJECT",
+                properties: {
+                  english: { type: "STRING" },
+                  points: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                  }
+                },
+                required: ["english", "points"]
+              }
+            },
+            required: ["grade2", "grade3"]
+          }
+        }
+      };
+
+      let success = false;
+      let data = null;
+
+      // Exponential backoff
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+          const resJson = await response.json();
+          const rawText = resJson.candidates?.[0]?.content?.parts?.[0]?.text;
+          data = JSON.parse(rawText);
+          success = true;
+          break;
+        } catch (err) {
+          const delay = Math.pow(2, attempt) * 1000;
+          await new Promise(r => setTimeout(r, delay));
+        }
+      }
+
+      loadingSection.classList.add('hidden');
+
+      if (success && data) {
+        currentTranslation = {
+          japanese: text,
+          grade2: data.grade2,
+          grade3: data.grade3
+        };
+        renderTranslationResult();
+        resultSection.classList.remove('hidden');
+
+        // 音声取得完了後、さきほど有効化したオーディオオブジェクトを直接渡して、即時に自動再生をスタートする！
+        currentAudio = prePrimedG2Audio;
+        currentPlayingId = 'grade2';
+        await playAudioSequence(data.grade2.english, 'grade2', getPlayButtonElements('grade2'), prePrimedG2Audio);
+
+      } else {
+        showToast("⚠️ 翻訳に失敗しました。時間をおいてやり直してね。");
+      }
+    };
+
+    // Render results in Japanese/English Cards
+    function renderTranslationResult() {
+      if (!currentTranslation) return;
+
+      document.getElementById('english-g2').innerText = currentTranslation.grade2.english;
+      document.getElementById('english-g3').innerText = currentTranslation.grade3.english;
+
+      const g2PointsContainer = document.getElementById('points-g2');
+      const g3PointsContainer = document.getElementById('points-g3');
+
+      g2PointsContainer.innerHTML = '';
+      g3PointsContainer.innerHTML = '';
+
+      currentTranslation.grade2.points.forEach((point, i) => {
+        const li = document.createElement('li');
+        li.className = "flex items-start gap-2 py-1 border-b border-emerald-50 last:border-0";
+        li.innerHTML = `<span class="text-emerald-500 font-extrabold text-lg">0${i+1}.</span> <span class="flex-1">${point}</span>`;
+        g2PointsContainer.appendChild(li);
+      });
+
+      currentTranslation.grade3.points.forEach((point, i) => {
+        const li = document.createElement('li');
+        li.className = "flex items-start gap-2 py-1 border-b border-green-50 last:border-0";
+        li.innerHTML = `<span class="text-green-500 font-extrabold text-lg">0${i+1}.</span> <span class="flex-1">${point}</span>`;
+        g3PointsContainer.appendChild(li);
+      });
+    }
+
+    // Render Notebook entries dynamically safely
+    function renderNotebook() {
+      const container = document.getElementById('notebook-list');
+      container.innerHTML = '';
+
+      if (notebookData.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-400 font-bold">
+            <span class="text-4xl block mb-2">📓</span>
+            まだ保存された英文はありません。<br>勉強した英語をどんどん保存しよう！
+          </div>`;
+        return;
+      }
+
+      notebookData.forEach((item) => {
+        const row = document.createElement('div');
+        row.id = `notebook-row-${item.id}`;
+        row.className = "bg-white hover:bg-emerald-50/20 p-4 rounded-2xl border-2 border-emerald-100 transition-all space-y-3 relative group";
+
+        // HTML structure avoiding backslash escape conflicts
+        row.innerHTML = `
+          <div class="flex items-start justify-between gap-4">
+            <div class="space-y-1">
+              <span class="bg-amber-100 text-amber-800 text-xs font-black px-2.5 py-0.5 rounded-full inline-block">
+                No. ${item.number}
+              </span>
+              <p class="text-sm font-bold text-slate-500">🇯🇵 ${item.japanese}</p>
+            </div>
+            <button class="delete-btn bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1.5 rounded-xl text-xs font-bold transition-all" data-id="${item.id}">
+              🗑️ けす
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+            <!-- Grade 2 Box -->
+            <div class="bg-emerald-50/40 rounded-xl border border-emerald-100 p-3 flex flex-col justify-between">
+              <div>
+                <span class="text-[10px] bg-emerald-600 text-white font-black px-1.5 py-0.5 rounded">中2</span>
+                <p class="text-base font-extrabold text-slate-800 mt-1">${item.grade2English}</p>
+              </div>
+              <button class="notebook-play-g2-btn mt-3 w-full bg-emerald-500 hover:bg-emerald-600 text-white py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" data-id="${item.id}" data-text="${encodeURIComponent(item.grade2English)}">
+                <svg class="icon-play w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg class="icon-spinner w-3.5 h-3.5 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <svg class="icon-pause w-2.5 h-2.5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                <span>中2をよむ</span>
+              </button>
+            </div>
+
+            <!-- Grade 3 Box -->
+            <div class="bg-green-50/40 rounded-xl border border-green-100 p-3 flex flex-col justify-between">
+              <div>
+                <span class="text-[10px] bg-green-600 text-white font-black px-1.5 py-0.5 rounded">中3</span>
+                <p class="text-base font-extrabold text-slate-800 mt-1">${item.grade3English}</p>
+              </div>
+              <button class="notebook-play-g3-btn mt-3 w-full bg-green-500 hover:bg-green-600 text-white py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" data-id="${item.id}" data-text="${encodeURIComponent(item.grade3English)}">
+                <svg class="icon-play w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg class="icon-spinner w-3.5 h-3.5 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <svg class="icon-pause w-2.5 h-2.5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                <span>中3をよむ</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        // Event listener connections dynamically to completely avoid escaping issues
+        row.querySelector('.delete-btn').addEventListener('click', (e) => {
+          const id = e.currentTarget.getAttribute('data-id');
+          deleteFromNotebook(id);
+        });
+
+        row.querySelector('.notebook-play-g2-btn').addEventListener('click', (e) => {
+          const id = e.currentTarget.getAttribute('data-id');
+          const text = decodeURIComponent(e.currentTarget.getAttribute('data-text'));
+          togglePlayNotebookItem(id, 'grade2', text);
+        });
+
+        row.querySelector('.notebook-play-g3-btn').addEventListener('click', (e) => {
+          const id = e.currentTarget.getAttribute('data-id');
+          const text = decodeURIComponent(e.currentTarget.getAttribute('data-text'));
+          togglePlayNotebookItem(id, 'grade3', text);
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    // Toggle Play for Translation Cards
+    window.togglePlayTranslation = async function(level) {
+      if (!currentTranslation) return;
+      const text = currentTranslation[level].english;
+      const targetId = level; // 'grade2' or 'grade3'
+
+      if (currentPlayingId === targetId) {
+        stopAllAudio();
+        return;
+      }
+
+      stopAllAudio();
+
+      // クリックの瞬間にプリプライムして再生権限を取得
+      const primeAudio = new Audio();
+      primeAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFMmZtdCAAEgAAAAEAAQBAHwAAQB8AAAEACAAAZGF0YQQAAAAAAA==";
+      try { await primeAudio.play(); } catch(e){}
+
+      await playAudioSequence(text, targetId, getPlayButtonElements(targetId), primeAudio);
+    };
+
+    // Toggle Play for Notebook specific item
+    window.togglePlayNotebookItem = async function(itemId, level, text) {
+      const targetId = `${itemId}_${level}`;
+
+      if (currentPlayingId === targetId) {
+        stopAllAudio();
+        return;
+      }
+
+      stopAllAudio();
+
+      // クリックの瞬間にプリプライムして再生権限を取得
+      const primeAudio = new Audio();
+      primeAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFMmZtdCAAEgAAAAEAAQBAHwAAQB8AAAEACAAAZGF0YQQAAAAAAA==";
+      try { await primeAudio.play(); } catch(e){}
+      
+      // Locate buttons in notebook list
+      const row = document.getElementById(`notebook-row-${itemId}`);
+      if (!row) return;
+      const btn = row.querySelector(`.notebook-play-${level === 'grade2' ? 'g2' : 'g3'}-btn`);
+      const elements = {
+        btn: btn,
+        iconPlay: btn.querySelector('.icon-play'),
+        iconSpinner: btn.querySelector('.icon-spinner'),
+        iconPause: btn.querySelector('.icon-pause')
+      };
+
+      await playAudioSequence(text, targetId, elements, primeAudio);
+    };
+
+    // Get Button elements safely for central translation cards
+    function getPlayButtonElements(level) {
+      const btn = document.getElementById(level === 'grade2' ? 'play-btn-g2' : 'play-btn-g3');
+      return {
+        btn: btn,
+        iconPlay: btn.querySelector('.icon-play'),
+        iconSpinner: btn.querySelector('.icon-spinner'),
+        iconPause: btn.querySelector('.icon-pause')
+      };
+    }
+
+    // AI Speech (Gemini TTS) Integration with WAV conversions
+    async function fetchTTS(text, voice) {
+      const cacheKey = `${text}_${voice}`;
+      if (audioCache[cacheKey]) {
+        return audioCache[cacheKey];
+      }
+
+      const payload = {
+        contents: [{ parts: [{ text: `Say: ${text}` }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: {
+                voiceName: voice
+              }
+            }
+          }
+        },
+        model: "gemini-2.5-flash-preview-tts"
+      };
+
+      // Exponential backoff
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+          const resJson = await response.json();
+          const pcmBase64 = resJson.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+          const mimeType = resJson.candidates?.[0]?.content?.parts?.[0]?.inlineData?.mimeType || 'audio/L16;rate=24000';
+          
+          if (!pcmBase64) throw new Error("No voice data returned");
+
+          // Extract sample rate
+          const rateMatch = mimeType.match(/rate=([0-9]+)/);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+
+          // Convert to playable WAV
+          const wavBlob = pcmToWav(pcmBase64, sampleRate);
+          const blobUrl = URL.createObjectURL(wavBlob);
+
+          // Cache audio url
+          audioCache[cacheKey] = blobUrl;
+          return blobUrl;
+        } catch (err) {
+          const delay = Math.pow(2, attempt) * 1000;
+          await new Promise(r => setTimeout(r, delay));
+        }
+      }
+      throw new Error("Failed to produce voice after 5 retries");
+    }
+
+    // Playback loop with instant activation (Security Block Avoidance)
+    async function playAudioSequence(text, targetId, uielements, prePrimedAudio = null) {
+      // 事前に作成・有効化したAudioオブジェクトがある場合はそれを使用する
+      const audio = prePrimedAudio || new Audio();
+      currentAudio = audio;
+      currentPlayingId = targetId;
+
+      // 2. Show loading (Togro animation)
+      if (uielements.iconPlay) uielements.iconPlay.classList.add('hidden');
+      if (uielements.iconSpinner) uielements.iconSpinner.classList.remove('hidden');
+
+      const voice = document.getElementById('voice-gender').value;
+      const speedRaw = document.getElementById('voice-speed').value;
+      const speed = speedRaw === '80' ? 0.8 : 1.0;
+
+      try {
+        const blobUrl = await fetchTTS(text, voice);
+        
+        // Safety guard: User might have stopped or changed track during fetch
+        if (currentAudio !== audio) return;
+
+        audio.src = blobUrl;
+        audio.playbackRate = speed;
+
+        audio.onplay = () => {
+          if (uielements.iconSpinner) uielements.iconSpinner.classList.add('hidden');
+          if (uielements.iconPause) uielements.iconPause.classList.remove('hidden');
+        };
+
+        audio.onended = () => {
+          resetUiElementToPlay(uielements);
+          if (currentPlayingId === targetId) {
+            currentPlayingId = null;
+            currentAudio = null;
+          }
+          // Continue queue if sequential playback is running
+          if (isQueuePlaying) {
+            playNextInQueue();
+          }
+        };
+
+        audio.onerror = () => {
+          console.error("Audio playback error");
+          resetUiElementToPlay(uielements);
+          currentPlayingId = null;
+          currentAudio = null;
+        };
+
+        // すでに再生権限を得ているため、非同期通信後でも100%遅延・ブロックなく即時に再生が始まります。
+        await audio.play();
+
+      } catch (err) {
+        console.error(err);
+        showToast("⚠️ 音声の準備に失敗しました。");
+        resetUiElementToPlay(uielements);
+        currentPlayingId = null;
+        currentAudio = null;
+      }
+    }
+
+    function resetUiElementToPlay(uielements) {
+      if (uielements.iconPlay) uielements.iconPlay.classList.remove('hidden');
+      if (uielements.iconSpinner) uielements.iconSpinner.classList.add('hidden');
+      if (uielements.iconPause) uielements.iconPause.classList.add('hidden');
+    }
+
+    // Stop all audio playback & UI resets
+    window.stopAllAudio = function() {
+      // Clear queue if any
+      isQueuePlaying = false;
+      playQueue = [];
+      currentQueueIndex = -1;
+
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      currentPlayingId = null;
+
+      // Reset all buttons visual elements
+      document.querySelectorAll('.play-btn, .notebook-play-g2-btn, .notebook-play-g3-btn').forEach(btn => {
+        const iconPlay = btn.querySelector('.icon-play');
+        const iconSpinner = btn.querySelector('.icon-spinner');
+        const iconPause = btn.querySelector('.icon-pause');
+        if (iconPlay) iconPlay.classList.remove('hidden');
+        if (iconSpinner) iconSpinner.classList.add('hidden');
+        if (iconPause) iconPause.classList.add('hidden');
+      });
+
+      const playAllBtn = document.getElementById('play-all-btn');
+      const allPlayIcon = playAllBtn.querySelector('.icon-play');
+      const allPauseIcon = playAllBtn.querySelector('.icon-pause');
+      allPlayIcon.classList.remove('hidden');
+      allPauseIcon.classList.add('hidden');
+    };
+
+    // Sequential playback: "ぜんぶ読む"
+    window.playAllNotebook = async function() {
+      if (notebookData.length === 0) {
+        showToast("⚠️ ノートに英語がありません。");
+        return;
+      }
+
+      const playAllBtn = document.getElementById('play-all-btn');
+      const allPlayIcon = playAllBtn.querySelector('.icon-play');
+      const allPauseIcon = playAllBtn.querySelector('.icon-pause');
+
+      if (isQueuePlaying) {
+        stopAllAudio();
+        return;
+      }
+
+      stopAllAudio();
+      
+      allPlayIcon.classList.add('hidden');
+      allPauseIcon.classList.remove('hidden');
+
+      // Flatten items: item1_g2, item1_g3, item2_g2, item2_g3...
+      playQueue = [];
+      notebookData.forEach(item => {
+        playQueue.push({ id: item.id, level: 'grade2', text: item.grade2English });
+        playQueue.push({ id: item.id, level: 'grade3', text: item.grade3English });
+      });
+
+      currentQueueIndex = 0;
+      isQueuePlaying = true;
+      playNextInQueue();
+    };
+
+    async function playNextInQueue() {
+      if (!isQueuePlaying || currentQueueIndex >= playQueue.length) {
+        stopAllAudio();
+        showToast("🎉 ぜんぶ読み終わりました！");
+        return;
+      }
+
+      const task = playQueue[currentQueueIndex];
+      const targetId = `${task.id}_${task.level}`;
+
+      // Style highlight on active row container
+      notebookData.forEach(item => {
+        const el = document.getElementById(`notebook-row-${item.id}`);
+        if (el) {
+          if (item.id === task.id) {
+            el.className = "bg-emerald-50/40 p-4 rounded-2xl border-2 border-emerald-400 scale-[1.01] transition-all space-y-3 relative group shadow-md";
+          } else {
+            el.className = "bg-white hover:bg-emerald-50/20 p-4 rounded-2xl border-2 border-emerald-100 transition-all space-y-3 relative group";
+          }
+        }
+      });
+
+      // Locate target button elements
+      const row = document.getElementById(`notebook-row-${task.id}`);
+      if (!row) {
+        currentQueueIndex++;
+        playNextInQueue();
+        return;
+      }
+
+      const btn = row.querySelector(`.notebook-play-${task.level === 'grade2' ? 'g2' : 'g3'}-btn`);
+      const elements = {
+        btn: btn,
+        iconPlay: btn.querySelector('.icon-play'),
+        iconSpinner: btn.querySelector('.icon-spinner'),
+        iconPause: btn.querySelector('.icon-pause')
+      };
+
+      currentQueueIndex++; // Prep next for ended event trigger
+      
+      // 即座にプリプライムして再生
+      const primeAudio = new Audio();
+      primeAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFMmZtdCAAEgAAAAEAAQBAHwAAQB8AAAEACAAAZGF0YQQAAAAAAA==";
+      try { await primeAudio.play(); } catch(e){}
+
+      await playAudioSequence(task.text, targetId, elements, primeAudio);
+    }
+
+    // Convert raw binary-like PCM to valid WAV container
+    function pcmToWav(pcmBase64, sampleRate) {
+      const binaryString = atob(pcmBase64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      
+      const buffer = new ArrayBuffer(44 + len);
+      const view = new DataView(buffer);
+      
+      writeString(view, 0, 'RIFF');
+      view.setUint32(4, 36 + len, true);
+      writeString(view, 8, 'WAVE');
+      writeString(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(view, 36, 'data');
+      view.setUint32(40, len, true);
+      
+      for (let i = 0; i < len; i++) {
+        view.setUint8(44 + i, bytes[i]);
+      }
+      
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function writeString(view, offset, string) {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    }
+
+    // Interactive custom toast alerts
+    function showToast(message) {
+      const el = document.getElementById('toast-message');
+      el.innerText = message;
+      el.className = "fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-6 py-3 rounded-full text-sm font-bold shadow-2xl z-50 transition-all duration-300 opacity-100 pointer-events-auto scale-100";
+      
+      setTimeout(() => {
+        el.className = "fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-6 py-3 rounded-full text-sm font-bold shadow-2xl z-50 transition-all duration-300 opacity-0 pointer-events-none scale-95";
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
